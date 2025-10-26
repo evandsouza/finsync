@@ -39,14 +39,11 @@ export default function ApprovalScreen() {
     
     setLoading(true);
     try {
-      // Update transaction status
       await updateDoc(doc(db, 'transactions', transaction.id), {
         status: 'approved'
       });
-
-      // Deduct from elder balance
       await updateDoc(doc(db, 'users', transaction.elderId), {
-        balance: increment(-transaction.amount)
+        balance: increment(-(transaction.amount ?? 0))
       });
 
       toast.success('Transaction approved!');
@@ -67,7 +64,6 @@ export default function ApprovalScreen() {
       await updateDoc(doc(db, 'transactions', transaction.id), {
         status: 'rejected'
       });
-
       toast.success('Transaction rejected');
       navigate(-1);
     } catch (error) {
@@ -86,7 +82,10 @@ export default function ApprovalScreen() {
     );
   }
 
-  const isHighRisk = transaction.amount > 2000;
+  // --- SAFE VALUES ---
+  const amount = transaction.amount ?? 0;
+  const timestamp = transaction.timestamp ? new Date(transaction.timestamp) : null;
+  const isHighRisk = amount > 2000;
 
   return (
     <div className="min-h-screen bg-gradient-hero">
@@ -109,8 +108,7 @@ export default function ApprovalScreen() {
             <p className="text-xl text-muted-foreground">
               {transaction.status === 'pending_approval' 
                 ? 'This transaction requires approval'
-                : `This transaction has been ${transaction.status.replace('_', ' ')}`
-              }
+                : `This transaction has been ${transaction.status.replace('_', ' ')}`}
             </p>
           </div>
 
@@ -131,20 +129,22 @@ export default function ApprovalScreen() {
           <div className="space-y-6 mb-10">
             <div className="flex justify-between items-center p-6 bg-muted rounded-lg">
               <span className="text-xl text-muted-foreground">Vendor</span>
-              <span className="font-bold text-2xl">{transaction.vendor}</span>
+              <span className="font-bold text-2xl">{transaction.vendor ?? 'Unknown'}</span>
             </div>
             <div className="flex justify-between items-center p-6 bg-muted rounded-lg border-2 border-destructive">
               <span className="text-xl text-muted-foreground">Amount</span>
-              <span className="font-bold text-4xl text-destructive">₹{transaction.amount.toLocaleString('en-IN')}</span>
+              <span className="font-bold text-4xl text-destructive">
+                ₹{Number(amount).toLocaleString('en-IN')}
+              </span>
             </div>
             <div className="flex justify-between items-center p-6 bg-muted rounded-lg">
               <span className="text-xl text-muted-foreground">Date</span>
               <span className="font-semibold text-xl">
-                {new Date(transaction.timestamp).toLocaleDateString('en-IN', {
+                {timestamp ? timestamp.toLocaleDateString('en-IN', {
                   day: 'numeric',
                   month: 'long',
                   year: 'numeric'
-                })}
+                }) : 'Unknown'}
               </span>
             </div>
           </div>

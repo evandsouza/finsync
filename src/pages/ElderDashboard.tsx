@@ -251,6 +251,7 @@ export default function ElderDashboard() {
                   key={transaction.id}
                   transaction={transaction}
                   onClick={() => handleTransactionClick(transaction)}
+                  isMentorView={false} // <-- Explicitly set to false
                 />
               ))}
             </div>
