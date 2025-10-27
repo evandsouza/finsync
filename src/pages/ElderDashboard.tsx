@@ -20,6 +20,7 @@ import {
 // Import Modals
 import QRScannerModal from '@/components/QRScannerModal';
 import AmountModal from '@/components/AmountModal';
+import AIExplainerModal from '@/components/AIExplainerModal';
 
 // Import UPI Utils
 import {
@@ -30,13 +31,14 @@ import {
   openGooglePayOnly // The function to trigger the deep link
 } from '@/lib/upiUtils';
 
-
 export default function ElderDashboard() {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [balance, setBalance] = useState(0);
   const [copied, setCopied] = useState(false);
+
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   // State for QR Flow
   const [showQRScanner, setShowQRScanner] = useState(false);
@@ -265,7 +267,8 @@ export default function ElderDashboard() {
               <Button
                 size="lg"
                 className="rounded-full shadow-strong hover:shadow-glow transition-all h-16 px-8 text-xl"
-                onClick={() => toast.info('AI Financial Assistant coming soon!')}
+                // This is the NEW, correct code
+                onClick={() => setIsAiModalOpen(true)} // This opens the modal
               >
                 <Bot className="h-7 w-7 mr-3" />
                 ಸಹಾಯ ಬೇಕೆ? (Need Help?)
@@ -287,7 +290,10 @@ export default function ElderDashboard() {
            onClose={() => setAmountOpen(false)}
            onConfirm={onAmountConfirm} // Connected to real handler
         />
-
+        <AIExplainerModal
+          open={isAiModalOpen}
+          onClose={() => setIsAiModalOpen(false)}
+        />
       </div>
     </TooltipProvider>
   );
